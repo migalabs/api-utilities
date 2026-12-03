@@ -193,6 +193,13 @@ instructionsLines.push(
 instructionsLines.push(
   "Error responses are structured JSON: { error: true, status, title, detail }.",
 );
+instructionsLines.push(
+  "ALWAYS CHECK THE SKILLS AVAILABLE IN THE MCP RESOURCE/TOOLS BEFORE DOING ANYTHING ELSE.",
+);
+
+instructionsLines.push(
+  "if the limit is lower than what the user asks change it to be bigger, the max limit allowed on most pages is 100 but some of them reach 1000",
+);
 const serverInstructions = instructionsLines.join("\\n");
 
 // ---------------------------------------------------------------------------

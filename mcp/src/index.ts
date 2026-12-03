@@ -36,6 +36,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { TOOLS, BASE_URL, SERVER_INSTRUCTIONS } from "./tools.js";
+import { loadSkills } from "@modelcontextprotocol/server/ext/skills/node";
 
 export const SERVER_NAME = "migalabs";
 export const SERVER_VERSION = process.env.npm_package_version ?? "0.1";
@@ -62,15 +63,17 @@ function extractApiKey(request?: Request): string | undefined {
 // ---------------------------------------------------------------------------
 // MCP server factory — creates a fresh server per request/connection
 // ---------------------------------------------------------------------------
-function createServer(ctx?: McpRequestContext): McpServer {
+async function createServer(ctx?: McpRequestContext): Promise<McpServer> {
   // Per-request credential from the MCP client's headers. `requestInfo` is
   // present for HTTP requests; stdio callers fall back to the env var below.
   const inboundApiKey = extractApiKey(ctx?.requestInfo);
+  const skills = await loadSkills("./skills");
 
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
     { instructions: SERVER_INSTRUCTIONS },
   );
+  skills.attach(server);
 
   for (const tool of TOOLS) {
     server.registerTool(
