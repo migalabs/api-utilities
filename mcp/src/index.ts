@@ -35,11 +35,18 @@ import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
+import { readFileSync } from "node:fs";
 import { TOOLS, BASE_URL, SERVER_INSTRUCTIONS } from "./tools.js";
 import { loadSkills } from "@modelcontextprotocol/server/ext/skills/node";
 
 export const SERVER_NAME = "migalabs";
-export const SERVER_VERSION = process.env.npm_package_version ?? "0.1";
+// Read our own package.json (always shipped with the tarball, and rewritten
+// from the release tag in the publish workflow). `npm_package_version` is not
+// usable here: npx sets it from the *calling* project, or leaves it unset
+// when launched via the bin entry point.
+export const SERVER_VERSION = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+).version as string;
 
 const API_BASE_URL = process.env.API_BASE_URL || BASE_URL || "";
 console.error("API_BASE_URL is set to:", API_BASE_URL);
