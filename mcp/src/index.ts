@@ -36,6 +36,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { serve } from "@hono/node-server";
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { TOOLS, BASE_URL, SERVER_INSTRUCTIONS } from "./tools.js";
 import { loadSkills } from "@modelcontextprotocol/server/ext/skills/node";
 
@@ -74,7 +76,8 @@ async function createServer(ctx?: McpRequestContext): Promise<McpServer> {
   // Per-request credential from the MCP client's headers. `requestInfo` is
   // present for HTTP requests; stdio callers fall back to the env var below.
   const inboundApiKey = extractApiKey(ctx?.requestInfo);
-  const skills = await loadSkills("./skills");
+  const moduleDir = dirname(fileURLToPath(import.meta.url));
+  const skills = await loadSkills(join(moduleDir, "..", "skills"));
 
   const server = new McpServer(
     { name: SERVER_NAME, version: SERVER_VERSION },
