@@ -86,15 +86,12 @@ function generateMcpName(tool) {
     }
   }
 
-  // Deduplicate consecutive segments (e.g. client-client → client)
-  name = name.replace(/(\w+)-\1/g, "$1");
+  // Deduplicate consecutive identical segments (e.g. client-client → client).
+  // Use \w{2,} so single-letter boundaries across hyphens (s-s in entities-stats,
+  // n-n in execution-network, b-b in blob-by-slot) are not collapsed.
+  name = name.replace(/(\w{2,})-\1/g, "$1");
 
   if (!name) name = "tool";
-
-  // Add method prefix for non-GET to distinguish create/update/delete
-  if (tool.method !== "get") {
-    name = tool.method + "-" + name;
-  }
 
   // Differentiate v2 variants
   if (tool.name.includes("V2")) {
