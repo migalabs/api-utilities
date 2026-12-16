@@ -1,0 +1,59 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.migalabs/mcp",
+  "description": "MCP server for the MigaLabs Ethereum API",
+  "title": "MigaLabs MCP server",
+  "icons": [
+    {
+      "src": "https://www.migalabs.io/logo-dark.png"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/migalabs/api-utilities",
+    "source": "github",
+    "id": "1464060514",
+    "subfolder": "mcp"
+  },
+  "version": "1.1.1",
+  "websiteUrl": "https://docs.migalabs.io/quickstart",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@migalabs/mcp",
+      "version": "1.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "description": "Use stdio so local MCP clients can talk to the server over stdin/stdout",
+          "format": "string",
+          "name": "MCP_TRANSPORT",
+          "value": "stdio"
+        },
+        {
+          "description": "Your MigaLabs API key",
+          "isRequired": true,
+          "format": "string",
+          "isSecret": true,
+          "name": "MIGALABS_API_KEY"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.migalabs.io/mcp",
+      "headers": [
+        {
+          "name": "X-Api-Key",
+          "description": "API key for authentication",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,10 @@ permissions:
   packages: write
   id-token: write
 
+env:
+  #https://github.com/modelcontextprotocol/registry/releases
+  MCP_PUBLISHER_VERSION: v1.8.33
+
 jobs:
   generate-and-stage:
     runs-on: ubuntu-latest
@@ -63,6 +67,7 @@ jobs:
       # prompt. Approve later with:
       #   npm stage list @migalabs/mcp
       #   npm stage approve <stage-id>
+      # The registry publish job below waits for that approval.
       - name: Stage MCP package on npm
         working-directory: ./mcp
         shell: bash
@@ -93,3 +98,69 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${{ github.ref_name }}" ./mcp/mcp-*.tgz --clobber
+
+  publish-registry:
+    needs: generate-and-stage
+    runs-on: ubuntu-latest
+    # The npm package is staged aprove it and then approve this deployment.
+    environment: mcp-registry-publish
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Set version in server.json
+        working-directory: ./mcp
+        run: |
+          VERSION=${GITHUB_REF#refs/tags/v}
+          jq --arg v "$VERSION" '.version = $v' server.json > server.tmp && mv server.tmp server.json
+
+      - name: Wait for npm version in server.json to be public
+        working-directory: ./mcp
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          VERSION=$(jq -r '.packages[] | select(.registryType == "npm") | .version' server.json)
+          IDENTIFIER=$(jq -r '.packages[] | select(.registryType == "npm") | .identifier' server.json)
+          NAME=$(jq -r '.name' server.json)
+          ENCODED=$(jq -rn --arg v "$IDENTIFIER" '$v | @uri')
+          for attempt in $(seq 1 20); do
+            if curl -fsS "https://registry.npmjs.org/${ENCODED}/${VERSION}" -o /tmp/npm-version.json; then
+              if [ "$(jq -r '.mcpName // ""' /tmp/npm-version.json)" = "$NAME" ]; then
+                echo "OK: ${IDENTIFIER}@${VERSION} is public with mcpName=${NAME}"
+                exit 0
+              fi
+            fi
+            echo "Waiting for ${IDENTIFIER}@${VERSION} with mcpName=${NAME} (${attempt}/20)..."
+            sleep 15
+          done
+          echo "ERROR: ${IDENTIFIER}@${VERSION} is not public with the expected mcpName." >&2
+          echo "Approve the staged package first: npm stage list ${IDENTIFIER} && npm stage approve <stage-id>" >&2
+          exit 1
+
+      - name: Authenticate to MCP Registry
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish server to MCP Registry
+        working-directory: ./mcp
+        run: ../mcp-publisher publish

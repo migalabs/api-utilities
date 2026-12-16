@@ -1,6 +1,7 @@
 {
   "name": "@migalabs/mcp",
   "version": "1.0.0",
+  "mcpName": "io.github.migalabs/mcp",
   "description": "MCP server for the MigaLabs Ethereum API — query blocks, validators, staking entities, blobs and more from your AI agent.",
   "license": "MIT",
   "homepage": "https://docs.migalabs.io/mcp",
