@@ -14,13 +14,13 @@
     "id": "1464060514",
     "subfolder": "mcp"
   },
-  "version": "1.1.1",
+  "version": "1.0.0",
   "websiteUrl": "https://docs.migalabs.io/quickstart",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@migalabs/mcp",
-      "version": "1.1.1",
+      "version": "1.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

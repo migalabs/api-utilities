@@ -14,7 +14,7 @@
   ],
   "type": "module",
   "bin": {
-    "migalabs-mcp": "./bin.js"
+    "migalabs-mcp": "bin.js"
   },
   "files": [
     "bin.js",
@@ -30,7 +30,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/migalabs/api-utilities.git",
+    "url": "git+https://github.com/migalabs/api-utilities.git",
     "directory": "mcp"
   },
   "bugs": "https://github.com/migalabs/api-utilities/issues",

@@ -132,8 +132,9 @@ jobs:
       - name: Set version in server.json
         working-directory: ./mcp
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          jq --arg v "$VERSION" '.version = $v' server.json > server.tmp && mv server.tmp server.json
+          VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$VERSION" '.version = $v | (.packages[]? | select(.registryType == "npm") | .version) = $v' server.json > server.tmp && mv server.tmp server.json
+          jq '{version, packages: [.packages[] | {registryType, version}]}' server.json
 
       - name: Wait for npm version in server.json to be public
         working-directory: ./mcp
