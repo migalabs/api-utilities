@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.migalabs/mcp",
-  "description": "MCP server for the MigaLabs Ethereum API",
-  "title": "MigaLabs MCP server",
+  "description": "Ethereum blockchain API providing information about blocks, epochs, transactions and more",
+  "title": "MigaLabs",
   "icons": [
     {
       "src": "https://www.migalabs.io/logo-dark.png"
