@@ -5,7 +5,22 @@
   "title": "MigaLabs",
   "icons": [
     {
-      "src": "https://www.migalabs.io/logo-dark.png"
+      "src": "https://www.google.com/s2/favicons?domain=migalabs.io&sz=64",
+      "mimeType": "image/png",
+      "sizes": ["32x31"],
+      "theme": "dark"
+    },
+    {
+      "src": "https://www.migalabs.io/logo-dark.png",
+      "mimeType": "image/png",
+      "sizes": ["270x433"],
+      "theme": "dark"
+    },
+    {
+      "src": "https://www.migalabs.io/logo-light.png",
+      "mimeType": "image/png",
+      "sizes": ["270x433"],
+      "theme": "light"
     }
   ],
   "repository": {
