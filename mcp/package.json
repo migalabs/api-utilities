@@ -19,7 +19,8 @@
   "files": [
     "bin.js",
     "build",
-    "src"
+    "src",
+    "skills"
   ],
   "engines": {
     "node": ">=22"
